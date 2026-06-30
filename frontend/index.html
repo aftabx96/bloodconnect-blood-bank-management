@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodConnect Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-button.active { background-color: #dc2626; color: white; }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-red-50 to-rose-100">
+    <div class="max-w-7xl mx-auto p-4">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-red-800 mb-2 flex items-center justify-center gap-2">
+                ❤️ BloodConnect Dashboard
+            </h1>
+            <p class="text-lg text-red-600">Comprehensive Blood Bank Management System</p>
+        </div>
+
+        <!-- Overview Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white shadow-lg border border-red-200 rounded-lg p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-gray-700">Total Users</h3>
+                    <span class="text-red-600">👥</span>
+                </div>
+                <div class="text-2xl font-bold text-red-800" id="total-users">0</div>
+            </div>
+            <div class="bg-white shadow-lg border border-red-200 rounded-lg p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-gray-700">Hospitals</h3>
+                    <span class="text-red-600">🏥</span>
+                </div>
+                <div class="text-2xl font-bold text-red-800" id="total-hospitals">0</div>
+            </div>
+            <div class="bg-white shadow-lg border border-red-200 rounded-lg p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-gray-700">Blood Units</h3>
+                    <span class="text-red-600">🩸</span>
+                </div>
+                <div class="text-2xl font-bold text-red-800" id="total-blood-units">0</div>
+            </div>
+            <div class="bg-white shadow-lg border border-red-200 rounded-lg p-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-gray-700">Active Requests</h3>
+                    <span class="text-red-600">📋</span>
+                </div>
+                <div class="text-2xl font-bold text-red-800" id="active-requests">0</div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white shadow-lg rounded-lg p-6">
+                <h3 class="text-red-800 text-lg font-semibold mb-4">Blood Type Distribution (Users)</h3>
+                <canvas id="bloodTypeChart" width="400" height="300"></canvas>
+            </div>
+            <div class="bg-white shadow-lg rounded-lg p-6">
+                <h3 class="text-red-800 text-lg font-semibold mb-4">Blood Inventory by Type</h3>
+                <canvas id="inventoryChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow-lg">
+            <div class="border-b border-gray-200">
+                <nav class="flex space-x-8 bg-red-100 rounded-t-lg">
+                    <button class="tab-button py-4 px-6 text-sm font-medium text-red-700 border-b-2 border-transparent hover:text-red-800 hover:border-red-300 active" onclick="showTab('users')">Users</button>
+                    <button class="tab-button py-4 px-6 text-sm font-medium text-red-700 border-b-2 border-transparent hover:text-red-800 hover:border-red-300" onclick="showTab('hospitals')">Hospitals</button>
+                    <button class="tab-button py-4 px-6 text-sm font-medium text-red-700 border-b-2 border-transparent hover:text-red-800 hover:border-red-300" onclick="showTab('inventory')">Inventory</button>
+                    <button class="tab-button py-4 px-6 text-sm font-medium text-red-700 border-b-2 border-transparent hover:text-red-800 hover:border-red-300" onclick="showTab('donations')">Donations</button>
+                    <button class="tab-button py-4 px-6 text-sm font-medium text-red-700 border-b-2 border-transparent hover:text-red-800 hover:border-red-300" onclick="showTab('requests')">Requests</button>
+                </nav>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="users" class="tab-content active p-6">
+                <div class="mb-8 bg-gray-50 p-6 rounded-lg">
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">➕ Add New User</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <input type="text" id="user-name" placeholder="Full Name" class="border border-gray-300 rounded-lg px-4 py-2">
+                        <input type="email" id="user-email" placeholder="Email" class="border border-gray-300 rounded-lg px-4 py-2">
+                        <input type="text" id="user-phone" placeholder="Phone" class="border border-gray-300 rounded-lg px-4 py-2">
+                        <select id="user-blood-type" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                        <select id="user-role" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="donor">Donor</option>
+                            <option value="admin">Admin</option>
+                            <option value="user">User</option>
+                        </select>
+                    </div>
+                    <button onclick="createUser()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg">Add User</button>
+                </div>
+                <div>
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">Users List</h3>
+                    <div id="users-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Hospitals Tab -->
+            <div id="hospitals" class="tab-content p-6">
+                <div class="mb-8 bg-gray-50 p-6 rounded-lg">
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">➕ Add New Hospital</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <input type="text" id="hospital-name" placeholder="Hospital Name" class="border border-gray-300 rounded-lg px-4 py-2">
+                        <input type="text" id="hospital-area" placeholder="Area" class="border border-gray-300 rounded-lg px-4 py-2">
+                        <input type="text" id="hospital-address" placeholder="Address" class="border border-gray-300 rounded-lg px-4 py-2">
+                    </div>
+                    <button onclick="createHospital()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg">Add Hospital</button>
+                </div>
+                <div>
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">Hospitals List</h3>
+                    <div id="hospitals-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Inventory Tab -->
+            <div id="inventory" class="tab-content p-6">
+                <div class="mb-8 bg-gray-50 p-6 rounded-lg">
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">➕ Add Blood Inventory</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <select id="inventory-hospital" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">Select Hospital</option>
+                        </select>
+                        <select id="inventory-blood-type" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                        <input type="number" id="inventory-quantity" placeholder="Quantity" class="border border-gray-300 rounded-lg px-4 py-2">
+                    </div>
+                    <button onclick="createInventory()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg">Add to Inventory</button>
+                </div>
+                <div>
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">Blood Inventory</h3>
+                    <div id="inventory-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Donations Tab -->
+            <div id="donations" class="tab-content p-6">
+                <div class="mb-8 bg-gray-50 p-6 rounded-lg">
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">➕ Record New Donation</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <select id="donation-user" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">Select User</option>
+                        </select>
+                        <select id="donation-hospital" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">Select Hospital</option>
+                        </select>
+                        <select id="donation-blood-type" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <button onclick="createDonation()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg">Record Donation</button>
+                </div>
+                <div>
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">Donations History</h3>
+                    <div id="donations-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Requests Tab -->
+            <div id="requests" class="tab-content p-6">
+                <div class="mb-8 bg-gray-50 p-6 rounded-lg">
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">➕ Create Blood Request</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <select id="request-user" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">Select User</option>
+                        </select>
+                        <select id="request-blood-type" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                        <input type="number" id="request-units" placeholder="Units Required" class="border border-gray-300 rounded-lg px-4 py-2">
+                        <select id="request-hospital" class="border border-gray-300 rounded-lg px-4 py-2">
+                            <option value="">Select Hospital</option>
+                        </select>
+                    </div>
+                    <button onclick="createRequest()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg">Create Request</button>
+                </div>
+                <div>
+                    <h3 class="text-red-800 text-lg font-semibold mb-4">Blood Requests</h3>
+                    <div id="requests-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+        
+        // Global data storage
+        let users = [];
+        let hospitals = [];
+        let bloodInventory = [];
+        let donations = [];
+        let bloodRequests = [];
+
+        // Show toast notifications
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Tab functionality
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Fetch functions
+        async function fetchUsers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/users`);
+                if (response.ok) {
+                    users = await response.json();
+                    updateUsersDisplay();
+                    updateOverviewCards();
+                    updateCharts();
+                    populateUserSelects();
+                }
+            } catch (error) {
+                console.error('Error fetching users:', error);
+            }
+        }
+
+        async function fetchHospitals() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/hospitals`);
+                if (response.ok) {
+                    hospitals = await response.json();
+                    updateHospitalsDisplay();
+                    updateOverviewCards();
+                    populateHospitalSelects();
+                }
+            } catch (error) {
+                console.error('Error fetching hospitals:', error);
+            }
+        }
+
+        async function fetchBloodInventory() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/blood_inventory`);
+                if (response.ok) {
+                    bloodInventory = await response.json();
+                    updateInventoryDisplay();
+                    updateOverviewCards();
+                    updateCharts();
+                }
+            } catch (error) {
+                console.error('Error fetching blood inventory:', error);
+            }
+        }
+
+        async function fetchDonations() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/donations`);
+                if (response.ok) {
+                    donations = await response.json();
+                    updateDonationsDisplay();
+                }
+            } catch (error) {
+                console.error('Error fetching donations:', error);
+            }
+        }
+
+        async function fetchBloodRequests() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/blood_requests`);
+                if (response.ok) {
+                    bloodRequests = await response.json();
+                    updateRequestsDisplay();
+                    updateOverviewCards();
+                }
+            } catch (error) {
+                console.error('Error fetching blood requests:', error);
+            }
+        }
+
+        // Create functions
+        async function createUser() {
+            const userData = {
+                full_name: document.getElementById('user-name').value,
+                email: document.getElementById('user-email').value,
+                phone: document.getElementById('user-phone').value,
+                blood_type: document.getElementById('user-blood-type').value,
+                role: document.getElementById('user-role').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/users`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                if (response.ok) {
+                    showToast('User created successfully');
+                    document.getElementById('user-name').value = '';
+                    document.getElementById('user-email').value = '';
+                    document.getElementById('user-phone').value = '';
+                    document.getElementById('user-blood-type').value = '';
+                    document.getElementById('user-role').value = 'donor';
+                    fetchUsers();
+                } else {
+                    showToast('Failed to create user', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        async function createHospital() {
+            const hospitalData = {
+                name: document.getElementById('hospital-name').value,
+                area: document.getElementById('hospital-area').value,
+                address: document.getElementById('hospital-address').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/hospitals`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(hospitalData)
+                });
+                if (response.ok) {
+                    showToast('Hospital created successfully');
+                    document.getElementById('hospital-name').value = '';
+                    document.getElementById('hospital-area').value = '';
+                    document.getElementById('hospital-address').value = '';
+                    fetchHospitals();
+                } else {
+                    showToast('Failed to create hospital', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        async function createInventory() {
+            const inventoryData = {
+                hospital_id: parseInt(document.getElementById('inventory-hospital').value),
+                blood_type: document.getElementById('inventory-blood-type').value,
+                quantity: parseInt(document.getElementById('inventory-quantity').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/blood_inventory`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(inventoryData)
+                });
+                if (response.ok) {
+                    showToast('Blood inventory added successfully');
+                    document.getElementById('inventory-hospital').value = '';
+                    document.getElementById('inventory-blood-type').value = '';
+                    document.getElementById('inventory-quantity').value = '';
+                    fetchBloodInventory();
+                } else {
+                    showToast('Failed to add inventory', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        async function createDonation() {
+            const donationData = {
+                user_id: parseInt(document.getElementById('donation-user').value),
+                hospital_id: parseInt(document.getElementById('donation-hospital').value),
+                blood_type: document.getElementById('donation-blood-type').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/donations`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(donationData)
+                });
+                if (response.ok) {
+                    showToast('Donation recorded successfully');
+                    document.getElementById('donation-user').value = '';
+                    document.getElementById('donation-hospital').value = '';
+                    document.getElementById('donation-blood-type').value = '';
+                    fetchDonations();
+                } else {
+                    showToast('Failed to record donation', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        async function createRequest() {
+            const requestData = {
+                user_id: parseInt(document.getElementById('request-user').value),
+                blood_type: document.getElementById('request-blood-type').value,
+                units_required: parseInt(document.getElementById('request-units').value),
+                hospital_id: parseInt(document.getElementById('request-hospital').value),
+                status: 'pending'
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/blood_requests`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+                if (response.ok) {
+                    showToast('Blood request created successfully');
+                    document.getElementById('request-user').value = '';
+                    document.getElementById('request-blood-type').value = '';
+                    document.getElementById('request-units').value = '';
+                    document.getElementById('request-hospital').value = '';
+                    fetchBloodRequests();
+                } else {
+                    showToast('Failed to create request', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        // Update display functions
+        function updateUsersDisplay() {
+            const usersList = document.getElementById('users-list');
+            usersList.innerHTML = users.map(user => `
+                <div class="border border-red-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-red-800">${user.full_name || 'N/A'}</h4>
+                    <p class="text-sm text-gray-600">${user.email || 'N/A'} | ${user.phone || 'N/A'} | ${user.blood_type || 'N/A'}</p>
+                    <p class="text-sm text-gray-500">Role: ${user.role || 'N/A'}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateHospitalsDisplay() {
+            const hospitalsList = document.getElementById('hospitals-list');
+            hospitalsList.innerHTML = hospitals.map(hospital => `
+                <div class="border border-red-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-red-800">${hospital.name}</h4>
+                    <p class="text-sm text-gray-600">Area: ${hospital.area || 'N/A'}</p>
+                    <p class="text-sm text-gray-500">${hospital.address}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateInventoryDisplay() {
+            const inventoryList = document.getElementById('inventory-list');
+            inventoryList.innerHTML = bloodInventory.map(item => `
+                <div class="border border-red-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-red-800">${item.blood_type} - ${item.quantity} units</h4>
+                    <p class="text-sm text-gray-600">Hospital ID: ${item.hospital_id}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateDonationsDisplay() {
+            const donationsList = document.getElementById('donations-list');
+            donationsList.innerHTML = donations.map(donation => `
+                <div class="border border-red-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-red-800">${donation.blood_type || 'N/A'}</h4>
+                    <p class="text-sm text-gray-600">User ID: ${donation.user_id || 'N/A'} | Hospital ID: ${donation.hospital_id || 'N/A'}</p>
+                    <p class="text-sm text-gray-500">Date: ${donation.donated_at ? new Date(donation.donated_at).toLocaleDateString() : 'N/A'}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateRequestsDisplay() {
+            const requestsList = document.getElementById('requests-list');
+            requestsList.innerHTML = bloodRequests.map(request => `
+                <div class="border border-red-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-red-800">User ID: ${request.user_id} - ${request.blood_type} (${request.units_required} units)</h4>
+                    <p class="text-sm text-gray-600">Hospital ID: ${request.hospital_id}</p>
+                    <p class="text-sm text-gray-500">Requested: ${new Date(request.requested_at).toLocaleDateString()}</p>
+                    <span class="inline-block px-2 py-1 rounded text-xs font-medium ${
+                        request.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                        request.status === 'fulfilled' ? 'bg-green-100 text-green-800' :
+                        'bg-red-100 text-red-800'
+                    }">${request.status.toUpperCase()}</span>
+                </div>
+            `).join('');
+        }
+
+        function updateOverviewCards() {
+            document.getElementById('total-users').textContent = users.length;
+            document.getElementById('total-hospitals').textContent = hospitals.length;
+            document.getElementById('total-blood-units').textContent = bloodInventory.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('active-requests').textContent = bloodRequests.filter(req => req.status === 'pending').length;
+        }
+
+        function populateUserSelects() {
+            const selects = document.querySelectorAll('#donation-user, #request-user');
+            selects.forEach(select => {
+                select.innerHTML = '<option value="">Select User</option>' + 
+                    users.map(user => `<option value="${user.id}">${user.full_name} (${user.blood_type})</option>`).join('');
+            });
+        }
+
+        function populateHospitalSelects() {
+            const selects = document.querySelectorAll('#inventory-hospital, #donation-hospital, #request-hospital');
+            selects.forEach(select => {
+                select.innerHTML = '<option value="">Select Hospital</option>' + 
+                    hospitals.map(hospital => `<option value="${hospital.id}">${hospital.name}</option>`).join('');
+            });
+        }
+
+        function updateCharts() {
+            updateBloodTypeChart();
+            updateInventoryChart();
+        }
+
+        // Store chart instances globally to manage them properly
+        let bloodTypeChartInstance = null;
+        let inventoryChartInstance = null;
+
+        function updateBloodTypeChart() {
+            const ctx = document.getElementById('bloodTypeChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (bloodTypeChartInstance) {
+                bloodTypeChartInstance.destroy();
+            }
+            
+            const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+            const data = bloodTypes.map(type => users.filter(user => user.blood_type === type).length);
+            
+            bloodTypeChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: bloodTypes,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8', '#82CA9D', '#FFC658', '#FF7C7C']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1.5,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateInventoryChart() {
+            const ctx = document.getElementById('inventoryChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (inventoryChartInstance) {
+                inventoryChartInstance.destroy();
+            }
+            
+            const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+            const data = bloodTypes.map(type => 
+                bloodInventory.filter(item => item.blood_type === type).reduce((sum, item) => sum + item.quantity, 0)
+            );
+            
+            inventoryChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: bloodTypes,
+                    datasets: [{
+                        label: 'Units',
+                        data: data,
+                        backgroundColor: '#dc2626'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1.5,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize the app
+        window.addEventListener('DOMContentLoaded', function() {
+            fetchUsers();
+            fetchHospitals();
+            fetchBloodInventory();
+            fetchDonations();
+            fetchBloodRequests();
+        });
+    </script>
+</body>
+</html>
